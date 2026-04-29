@@ -28,3 +28,21 @@ app.post('/generate-text', async (req, res) => {
         res.status(500).json({ message: e.message });
     }
 });
+
+app.post('/generate-from-image', upload.single('image'), async(req, res) => {
+    const { prompt } = req.body;
+    const base64Image = req.file.buffer.toString('base64');
+
+    try {
+        const response = await ai.models.generateContent({
+            model: GEMINI_MODEL,
+            contents: [
+                { text: prompt, type: 'text' },
+                { inlineData: { data: base64Image, mimeType: req.file.mimetype }}
+            ]
+        })
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ message: e.message });
+    }
+});
