@@ -64,3 +64,21 @@ app.post('/generate-from-document', upload.single('document'), async(req, res) =
         res.status(500).json({ message: e.message });
     }
 });
+
+app.post('/generate-from-audio', upload.single('audio'), async(req, res) => {
+    const { prompt } = req.body;
+    const base64Audio = req.file.buffer.toString('base64');
+
+    try {
+        const response = await ai.models.generateContent({
+            model: GEMINI_MODEL,
+            contents: [
+                { text: prompt ?? 'Tolong buatkan transkrip dari audio berikut', type: 'text' },
+                { inlineData: { data: base64Audio, mimeType: req.file.mimetype }}
+            ]
+        })
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ message: e.message });
+    }
+});
