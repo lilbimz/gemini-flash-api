@@ -46,3 +46,21 @@ app.post('/generate-from-image', upload.single('image'), async(req, res) => {
         res.status(500).json({ message: e.message });
     }
 });
+
+app.post('/generate-from-document', upload.single('document'), async(req, res) => {
+    const { prompt } = req.body;
+    const base64Document = req.file.buffer.toString('base64');
+
+    try {
+        const response = await ai.models.generateContent({
+            model: GEMINI_MODEL,
+            contents: [
+                { text: prompt ?? 'Tolong buatkan ringkasan dari dokumen berikut', type: 'text' },
+                { inlineData: { data: base64Document, mimeType: req.file.mimetype }}
+            ]
+        })
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ message: e.message });
+    }
+});
